@@ -1,3 +1,7 @@
+// You are building an autocomplete system for a search bar. You have a dictionary of words. 
+// When the user types a prefix, you need to return the top k most frequent suggestions that start with that prefix. 
+// If multiple words have the same frequency, return them in lexicographical order.
+
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -17,7 +21,7 @@ public:
             children[i] = nullptr;
         }
         isTerminal = false;
-        freq=0;
+        freq = 0;
     }
 };
 
@@ -46,6 +50,7 @@ void insertWord(TrieNode *root, string str)
         root->children[ind] = nextNode;
     }
     insertWord(nextNode, str.substr(1));
+    // next node bhejni next call me
 }
 
 bool searchWord(TrieNode *root, string word)
@@ -71,85 +76,92 @@ bool searchWord(TrieNode *root, string word)
     return searchWord(nextNode, word.substr(1));
 }
 
-void findNextWords(TrieNode *root, string prefix,vector<pair<string,int>>& ans,string curr){
-    // cout<<"hello"<<endl;
-    if(root->isTerminal==true){
-        ans.push_back({prefix+curr,root->freq});
-
-    }
-
-    TrieNode* nextNode;
-    for(char ch='a';ch<='z';ch++){
-        int ind=ch-'a';
-        if(root->children[ind]!=nullptr){
-            curr+=ch;
-            nextNode=root->children[ind];
-            findNextWords(nextNode,prefix,ans,curr);
-            curr.pop_back();
-        } 
-    }
-}
-
-vector<pair<string,int>> searchWordsWithPrefix(TrieNode *root, string prefix,string pre)
+void findNextWords(TrieNode *root, string prefix, vector<pair<string, int>> &ans, string curr)
 {
-
-    if(prefix.length()==0){
-        vector<pair<string,int>>v;
-        // cout<<"hello 2"<<endl;
-        findNextWords(root,pre,v,"");
-        return v;
+    if (root->isTerminal == true)
+    {
+        ans.push_back({prefix + curr, root->freq});
     }
-    
-        char ch = prefix[0];
-        int ind = ch - 'a';
 
-        TrieNode *nextNode;
+    TrieNode *nextNode;
+    for (char ch = 'a'; ch <= 'z'; ch++)
+    {
+        int ind = ch - 'a';
         if (root->children[ind] != nullptr)
         {
+            curr += ch;
             nextNode = root->children[ind];
-            return searchWordsWithPrefix(nextNode,prefix.substr(1),pre);
+            findNextWords(nextNode, prefix, ans, curr);
+            curr.pop_back();
         }
-        else
+    }
+}
+
+vector<pair<string, int>> searchWordsWithPrefix(TrieNode *root, string prefix, string pre)
+{
+
+    if (prefix.length() == 0)
+    {
+        vector<pair<string, int>> v;
+        // cout<<"hello 2"<<endl;
+        findNextWords(root, pre, v, "");
+        return v;
+    }
+
+    char ch = prefix[0];
+    int ind = ch - 'a';
+
+    TrieNode *nextNode;
+    if (root->children[ind] != nullptr)
+    {
+        nextNode = root->children[ind];
+        return searchWordsWithPrefix(nextNode, prefix.substr(1), pre);
+    }
+    else
+    {
+        return {};
+    }
+}
+
+static bool comp(pair<string, int> a, pair<string, int> b)
+{
+    if (a.second == b.second)
+    {
+        return a.first < b.first;
+    }
+    else
+    {
+        return a.second > b.second;
+    }
+}
+
+void findTopK(vector<pair<string, int>> &ans, int k)
+{
+    priority_queue<pair<int, string>, vector<pair<int, string>>, greater<pair<int, string>>> pq;
+
+    for (auto i : ans)
+    {
+        pq.push({i.second, i.first});
+        if (pq.size() > k)
         {
-            return {};
-        }
-
-    
-}
-
-static bool comp(pair<string,int> a, pair<string,int> b){
-    if(a.second==b.second){
-        return a.first<b.first;
-    }
-    else{
-        return a.second>b.second;
-    }
-}
-
-void findTopK(vector<pair<string,int>>& ans,int k){
-    priority_queue<pair<int,string>,vector<pair<int,string>>,greater<pair<int,string>>>pq;
-
-    for(auto i:ans){
-        pq.push({ i.second,i.first});
-        if(pq.size()>k){
             pq.pop();
         }
     }
 
-    vector<pair<int,string>>v;
+    vector<pair<int, string>> v;
 
-    while(!pq.empty()){
+    while (!pq.empty())
+    {
         v.push_back(pq.top());
         pq.pop();
     }
 
-    reverse(v.begin(),v.end());
+    reverse(v.begin(), v.end());
 
-    for(auto i:v){
-        cout<<i.second<<"  freq = "<<i.first<<endl;
+    for (auto i : v)
+    {
+        cout << i.second << "  freq = " << i.first << endl;
     }
-
-
 }
 
 int main()
@@ -183,14 +195,9 @@ int main()
         cout << "Not present" << endl;
     }
 
-    vector<pair<string,int>>ans=searchWordsWithPrefix(root,"pr","pr");
-    int k=2;
-    findTopK(ans,k);
-
-
-
-
-    
+    vector<pair<string, int>> ans = searchWordsWithPrefix(root, "pr", "pr");
+    int k = 2;
+    findTopK(ans, k);
 
     return 0;
 }
